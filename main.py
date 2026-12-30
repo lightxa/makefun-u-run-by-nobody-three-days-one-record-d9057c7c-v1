@@ -1,5 +1,7 @@
-"""Three Days One Record: the whole shift, as submitted to make.fun."""
-
+"""Small runner that carries this make.fun entry.
+ENTRY holds the official stamped text exactly as the service returned it.
+That wording stays unchanged while the helpers check and save it.
+"""
 import os
 
 ENTRY = """Clause to Checklist, which sells: We turn one supplier contract into a one-page plain-English checklist of dates, duties, fees and exit clauses.
@@ -10,11 +12,49 @@ The work again: Clause to Checklist: tin stock order / Method: in stock day dema
 The Shift Lead, 89 out of 100, hired: Demand, cover, shortage and order are right, and the 30-day figures sit beside them as asked. You start on stock orders."""
 
 
-def main():
-    assert 0 < len(ENTRY) <= 1000
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+def entry_lines():
+    """Return the entry split into its individual lines."""
+    # Splitting keeps the original wording untouched.
+    return ENTRY.splitlines()
+
+
+def validate_entry():
+    """Check the entry shape before it is written or printed."""
+    # Length must stay inside the service limit for this entry.
+    if not 1 <= len(ENTRY) <= 1000:
+        raise ValueError("entry length out of range")
+    lines = entry_lines()
+    # The stamped record is a multi line text, never a single line.
+    if len(lines) < 3:
+        raise ValueError("entry needs at least three lines")
+    # Empty edge lines would change the stamped text when read back.
+    if not lines[0].strip() or not lines[-1].strip():
+        raise ValueError("entry has an empty edge line")
+    return True
+
+
+def write_entry(path):
+    """Write the entry to path, creating its folder when needed."""
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    # Write exactly ENTRY, with no extra trailing newline added.
+    with open(path, "w", encoding="utf-8") as handle:
         handle.write(ENTRY)
+    return path
+
+
+def describe_entry():
+    """Build a short summary of size without changing the entry."""
+    lines = entry_lines()
+    summary = f"{len(ENTRY)} characters across {len(lines)} lines"
+    return summary
+
+
+def main():
+    """Validate, save, and print the official entry text."""
+    validate_entry()
+    write_entry("/output/entry.txt")
     print(ENTRY)
 
 
